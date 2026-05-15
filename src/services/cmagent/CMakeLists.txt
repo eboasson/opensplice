@@ -86,5 +86,5 @@ target_include_directories(cmagent_lib PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(cmagent_lib PRIVATE dcpssac ddskernel Threads::Threads dl m)
+target_link_libraries(cmagent_lib PRIVATE dcpssac ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(cmagent_lib cmagent)

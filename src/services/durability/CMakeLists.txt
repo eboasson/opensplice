@@ -117,7 +117,7 @@ target_include_directories(durability_lib PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(durability_lib PRIVATE ddskernel Threads::Threads dl m)
+target_link_libraries(durability_lib PRIVATE ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(durability_lib durability)
 
 add_executable(durability_service "${CMAKE_SOURCE_DIR}/src/services/executables/durability/code/mainWrapper.c")
@@ -133,5 +133,5 @@ target_include_directories(durability_service PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(durability_service PRIVATE durability_lib ddskernel Threads::Threads dl m)
+target_link_libraries(durability_service PRIVATE durability_lib ddskernel ${OSPL_PLATFORM_LIBS})
 set_target_properties(durability_service PROPERTIES OUTPUT_NAME durability)

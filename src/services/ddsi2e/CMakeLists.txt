@@ -93,7 +93,7 @@ target_include_directories(ddsi2e_lib PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
   "${CMAKE_CURRENT_SOURCE_DIR}/core"
 )
-target_link_libraries(ddsi2e_lib PRIVATE ddskernel Threads::Threads dl m)
+target_link_libraries(ddsi2e_lib PRIVATE ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(ddsi2e_lib ddsi2e)
 
 add_executable(ddsi2e_service "${CMAKE_SOURCE_DIR}/src/services/executables/ddsi2e/code/mainWrapper.c")
@@ -108,5 +108,5 @@ target_include_directories(ddsi2e_service PRIVATE
   "${CMAKE_SOURCE_DIR}/src/user/include"
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
 )
-target_link_libraries(ddsi2e_service PRIVATE ddsi2e_lib ddskernel Threads::Threads dl m)
+target_link_libraries(ddsi2e_service PRIVATE ddsi2e_lib ddskernel ${OSPL_PLATFORM_LIBS})
 set_target_properties(ddsi2e_service PROPERTIES OUTPUT_NAME ddsi2e)

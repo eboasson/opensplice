@@ -113,5 +113,7 @@ target_include_directories(idlpp PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(idlpp PRIVATE dds_cpp ddshts Threads::Threads dl m)
-set_target_properties(idlpp PROPERTIES INSTALL_RPATH "@loader_path/../lib")
+target_link_libraries(idlpp PRIVATE dds_cpp ddshts ${OSPL_PLATFORM_LIBS})
+if(APPLE)
+  set_target_properties(idlpp PROPERTIES INSTALL_RPATH "@loader_path/../lib")
+endif()

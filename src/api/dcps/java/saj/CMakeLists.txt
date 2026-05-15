@@ -127,5 +127,5 @@ target_include_directories(dcpssaj PRIVATE
   "${CMAKE_SOURCE_DIR}/src/api/dcps/java/common/c/code"
   "${CMAKE_SOURCE_DIR}/src/api/dcps/java/common/c/include"
 )
-target_link_libraries(dcpssaj PRIVATE dcpsc99 dcpssac ddskernel Threads::Threads dl m)
+target_link_libraries(dcpssaj PRIVATE dcpsc99 dcpssac ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(dcpssaj dcpssaj)

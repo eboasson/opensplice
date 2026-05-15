@@ -35,6 +35,17 @@ set(OSPL_ABSTRACTION_PLATFORM_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/os/${OSPL_OS_DIR}/code/os__process.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/os/${OSPL_OS_DIR}/code/os__signalHandler.c"
 )
+if(OSPL_OS_DIR STREQUAL "linux")
+  list(APPEND OSPL_ABSTRACTION_PLATFORM_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/os/${OSPL_OS_DIR}/code/os__linuxEntropyHook.c"
+  )
+elseif(OSPL_OS_DIR STREQUAL "win32")
+  list(APPEND OSPL_ABSTRACTION_PLATFORM_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/os/${OSPL_OS_DIR}/code/os__debug.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/os/${OSPL_OS_DIR}/code/os__sync.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/os/${OSPL_OS_DIR}/code/os__win32EntropyHook.c"
+  )
+endif()
 list(APPEND OSPL_ABSTRACTION_SOURCES ${OSPL_ABSTRACTION_PLATFORM_SOURCES})
 
 add_library(os_abstraction_obj OBJECT ${OSPL_ABSTRACTION_SOURCES})

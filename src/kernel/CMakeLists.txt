@@ -297,5 +297,5 @@ target_include_directories(ddskernel PUBLIC
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/user>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/common>"
 )
-target_link_libraries(ddskernel PRIVATE Threads::Threads dl m)
+target_link_libraries(ddskernel PRIVATE ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(ddskernel ddskernel)

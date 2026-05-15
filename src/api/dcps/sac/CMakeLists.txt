@@ -106,5 +106,5 @@ target_include_directories(dcpssac PUBLIC
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/common>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/sac>"
 )
-target_link_libraries(dcpssac PRIVATE ddskernel Threads::Threads dl m)
+target_link_libraries(dcpssac PRIVATE ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(dcpssac dcpssac)

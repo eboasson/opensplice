@@ -34,5 +34,5 @@ target_include_directories(cmxml PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(cmxml PRIVATE ddskernel Threads::Threads dl m)
+target_link_libraries(cmxml PRIVATE ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(cmxml cmxml)

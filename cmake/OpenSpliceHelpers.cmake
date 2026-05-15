@@ -27,9 +27,13 @@ function(ospl_bison_source out_source parser)
 endfunction()
 
 function(ospl_apply_darwin_shared_library_properties target output_name)
-  set_target_properties(${target} PROPERTIES
-    OUTPUT_NAME "${output_name}"
-    INSTALL_NAME_DIR "@rpath"
-    INSTALL_RPATH "@loader_path"
-  )
+  set_target_properties(${target} PROPERTIES OUTPUT_NAME "${output_name}")
+  if(APPLE)
+    set_target_properties(${target} PROPERTIES
+      INSTALL_NAME_DIR "@rpath"
+      INSTALL_RPATH "@loader_path"
+    )
+  elseif(UNIX)
+    set_target_properties(${target} PROPERTIES INSTALL_RPATH "$ORIGIN")
+  endif()
 endfunction()

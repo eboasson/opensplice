@@ -51,7 +51,7 @@ target_include_directories(nwbridge_lib PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(nwbridge_lib PRIVATE ddskernel Threads::Threads dl m)
+target_link_libraries(nwbridge_lib PRIVATE ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(nwbridge_lib nwbridge)
 
 add_executable(nwbridge_service "${CMAKE_SOURCE_DIR}/src/services/executables/nwbridge/code/mainWrapper.c")
@@ -65,5 +65,5 @@ target_include_directories(nwbridge_service PRIVATE
   "${CMAKE_SOURCE_DIR}/src/user/include"
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(nwbridge_service PRIVATE nwbridge_lib ddskernel Threads::Threads dl m)
+target_link_libraries(nwbridge_service PRIVATE nwbridge_lib ddskernel ${OSPL_PLATFORM_LIBS})
 set_target_properties(nwbridge_service PROPERTIES OUTPUT_NAME nwbridge)

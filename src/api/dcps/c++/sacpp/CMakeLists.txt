@@ -137,5 +137,5 @@ target_include_directories(dcpssacpp PUBLIC
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/cpp/common>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/cpp/sacpp>"
 )
-target_link_libraries(dcpssacpp PRIVATE ddskernel Threads::Threads dl m)
+target_link_libraries(dcpssacpp PRIVATE ddskernel ${OSPL_PLATFORM_LIBS})
 ospl_apply_darwin_shared_library_properties(dcpssacpp dcpssacpp)

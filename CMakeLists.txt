@@ -6,8 +6,26 @@ option(OSPL_BUILD_DDSKERNEL "Build the ddskernel core library" ON)
 option(OSPL_BUILD_CMSOAP "Build the cmsoap service when gSOAP is available" ON)
 option(OSPL_BUILD_JAVA_SAJ "Build the standalone Java DCPS binding" ON)
 
-set(OSPL_PLATFORM_OS "darwin" CACHE STRING "OpenSplice OS name used by the abstraction layer")
-set(OSPL_PLATFORM_REV "10" CACHE STRING "OpenSplice OS revision suffix used by the abstraction layer")
+if(WIN32)
+  set(OSPL_DEFAULT_PLATFORM_OS "win32")
+  set(OSPL_DEFAULT_PLATFORM_REV "")
+elseif(APPLE)
+  set(OSPL_DEFAULT_PLATFORM_OS "darwin")
+  set(OSPL_DEFAULT_PLATFORM_REV "10")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  set(OSPL_DEFAULT_PLATFORM_OS "linux")
+  set(OSPL_DEFAULT_PLATFORM_REV "")
+elseif(DEFINED OSPL_PLATFORM_OS)
+  set(OSPL_DEFAULT_PLATFORM_OS "${OSPL_PLATFORM_OS}")
+  set(OSPL_DEFAULT_PLATFORM_REV "${OSPL_PLATFORM_REV}")
+else()
+  message(FATAL_ERROR
+    "Unsupported CMake host platform '${CMAKE_SYSTEM_NAME}'. "
+    "Set OSPL_PLATFORM_OS and OSPL_PLATFORM_REV to an OpenSplice abstraction directory.")
+endif()
+
+set(OSPL_PLATFORM_OS "${OSPL_DEFAULT_PLATFORM_OS}" CACHE STRING "OpenSplice OS name used by the abstraction layer")
+set(OSPL_PLATFORM_REV "${OSPL_DEFAULT_PLATFORM_REV}" CACHE STRING "OpenSplice OS revision suffix used by the abstraction layer")
 set(OSPL_SPECIAL "DEBUG" CACHE STRING "OpenSplice environment flavour")
 set(OSPL_VERSION "6.9.210323OSS" CACHE STRING "OpenSplice version token")
 
@@ -35,27 +53,57 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_compile_definitions(
+set(OSPL_PLATFORM_COMPILE_DEFINITIONS
   OSPL_ENV_${OSPL_SPECIAL}
-  _GNU_SOURCE
-  _XOPEN_SOURCE=500
-  _DARWIN_C_SOURCE
-  _POSIX_PTHREAD_SEMANTICS
-  _REENTRANT
   DO_HOST_BY_NAME
-  FIX_FAULTY_ATTRIBUTE_NONNULL
   OSPL_BUILD_CORE
   OSPL_VERSION=${OSPL_VERSION}
 )
 
-add_compile_options(
-  -Wall
-  -Wextra
-  -Wno-deprecated-declarations
-  -Wno-unused-parameter
-  -Wno-missing-field-initializers
-  -fno-strict-aliasing
-)
+set(OSPL_PLATFORM_LIBS)
+
+if(WIN32)
+  list(APPEND OSPL_PLATFORM_COMPILE_DEFINITIONS
+    _WIN32_WINNT=0x0502
+    _CRT_SECURE_NO_DEPRECATE
+  )
+  list(APPEND OSPL_PLATFORM_LIBS Threads::Threads ws2_32 iphlpapi advapi32)
+elseif(UNIX)
+  list(APPEND OSPL_PLATFORM_COMPILE_DEFINITIONS
+    _GNU_SOURCE
+    _XOPEN_SOURCE=500
+    _POSIX_PTHREAD_SEMANTICS
+    _REENTRANT
+  )
+  if(APPLE)
+    list(APPEND OSPL_PLATFORM_COMPILE_DEFINITIONS
+      _DARWIN_C_SOURCE
+      FIX_FAULTY_ATTRIBUTE_NONNULL
+    )
+  else()
+    list(APPEND OSPL_PLATFORM_COMPILE_DEFINITIONS OSPL_LINUX)
+    list(APPEND OSPL_PLATFORM_LIBS Threads::Threads ${CMAKE_DL_LIBS} m)
+    find_library(OSPL_RT_LIBRARY rt)
+    if(OSPL_RT_LIBRARY)
+      list(APPEND OSPL_PLATFORM_LIBS "${OSPL_RT_LIBRARY}")
+    endif()
+  endif()
+endif()
+
+add_compile_definitions(${OSPL_PLATFORM_COMPILE_DEFINITIONS})
+
+if(MSVC)
+  add_compile_options(/W3)
+else()
+  add_compile_options(
+    -Wall
+    -Wextra
+    -Wno-deprecated-declarations
+    -Wno-unused-parameter
+    -Wno-missing-field-initializers
+    -fno-strict-aliasing
+  )
+endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(OpenSpliceHelpers)
@@ -110,8 +158,11 @@ add_library(ddshts SHARED
   $<TARGET_OBJECTS:os_serialization_obj>
 )
 target_include_directories(ddshts PUBLIC ${OSPL_COMMON_INCLUDE_DIRS})
-target_link_libraries(ddshts PRIVATE Threads::Threads dl m)
-set_target_properties(ddshts PROPERTIES OUTPUT_NAME ddshts INSTALL_NAME_DIR "@rpath")
+target_link_libraries(ddshts PRIVATE ${OSPL_PLATFORM_LIBS})
+set_target_properties(ddshts PROPERTIES OUTPUT_NAME ddshts)
+if(APPLE)
+  set_target_properties(ddshts PROPERTIES INSTALL_NAME_DIR "@rpath")
+endif()
 
 add_subdirectory(src/database/odlpp)
 

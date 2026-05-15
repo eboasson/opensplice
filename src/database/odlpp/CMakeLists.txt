@@ -21,4 +21,4 @@ target_include_directories(odlpp PRIVATE
   ${OSPL_COMMON_INCLUDE_DIRS}
   "${CMAKE_CURRENT_SOURCE_DIR}/code"
 )
-target_link_libraries(odlpp PRIVATE ddshts Threads::Threads dl m)
+target_link_libraries(odlpp PRIVATE ddshts ${OSPL_PLATFORM_LIBS})
