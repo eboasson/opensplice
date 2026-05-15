@@ -173,6 +173,30 @@ if(OSPL_BUILD_DDSKERNEL)
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
   )
+  install(TARGETS ddshts
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+  )
+  set(OSPL_INSTALL_RUNTIME_TARGETS
+    spliced_lib
+    spliced_service
+    ddsi2e_lib
+    ddsi2e_service
+    durability_lib
+    durability_service
+    cmagent_lib
+    nwbridge_lib
+    nwbridge_service
+  )
+  if(TARGET cmsoap_lib)
+    list(APPEND OSPL_INSTALL_RUNTIME_TARGETS cmsoap_lib cmsoap_service)
+  endif()
+  install(TARGETS ${OSPL_INSTALL_RUNTIME_TARGETS}
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+  )
 
   install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src"
@@ -190,6 +214,9 @@ if(OSPL_BUILD_DDSKERNEL)
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated"
     FILES_MATCHING PATTERN "*.h"
   )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/etc/idlpp/"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/opensplice/idlpp"
+  )
 
   write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/OpenSpliceConfigVersion.cmake"
@@ -204,6 +231,7 @@ if(OSPL_BUILD_DDSKERNEL)
   install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/OpenSpliceConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/OpenSpliceConfigVersion.cmake"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/OpenSpliceIdl.cmake"
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/OpenSplice"
   )
   install(EXPORT OpenSpliceTargets

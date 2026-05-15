@@ -46,6 +46,47 @@ dds_panic(
     va_end (args);
 }
 
+static const char *
+dds_report_retcode_text(
+    int32_t code)
+{
+    int32_t retcode = code;
+
+    if (retcode < 0) {
+        retcode = (-retcode) & 0xff;
+    }
+    switch (retcode) {
+    case DDS_RETCODE_ERROR:
+        return "Error";
+    case DDS_RETCODE_UNSUPPORTED:
+        return "Unsupported";
+    case DDS_RETCODE_BAD_PARAMETER:
+        return "Bad parameter";
+    case DDS_RETCODE_PRECONDITION_NOT_MET:
+        return "Precondition not met";
+    case DDS_RETCODE_OUT_OF_RESOURCES:
+        return "Out of resources";
+    case DDS_RETCODE_NOT_ENABLED:
+        return "Not enabled";
+    case DDS_RETCODE_IMMUTABLE_POLICY:
+        return "Immutable policy";
+    case DDS_RETCODE_INCONSISTENT_POLICY:
+        return "Inconsistent policy";
+    case DDS_RETCODE_ALREADY_DELETED:
+        return "Already deleted";
+    case DDS_RETCODE_TIMEOUT:
+        return "Timeout";
+    case DDS_RETCODE_NO_DATA:
+        return "No data";
+    case DDS_RETCODE_ILLEGAL_OPERATION:
+        return "Illegal operation";
+    case DDS_RETCODE_OK:
+        return "Unknown error";
+    default:
+        return "Error";
+    }
+}
+
 void
 dds_report(
     os_reportType reportType,
@@ -56,7 +97,7 @@ dds_report(
     const char *format,
     ...)
 {
-    const char *retcode = NULL;
+    const char *retcode;
     /* os_report truncates messages to <OS_REPORT_BUFLEN> bytes */
     char buffer[OS_REPORT_BUFLEN];
     va_list args;
@@ -65,48 +106,7 @@ dds_report(
     assert (file != NULL);
     assert (format != NULL);
 
-    switch (code) {
-    case DDS_RETCODE_ERROR:
-        retcode = "Error";
-    break;
-    case DDS_RETCODE_UNSUPPORTED:
-        retcode = "Unsupported";
-    break;
-    case DDS_RETCODE_BAD_PARAMETER:
-        retcode = "Bad parameter";
-    break;
-    case DDS_RETCODE_PRECONDITION_NOT_MET:
-        retcode = "Precondition not met";
-    break;
-    case DDS_RETCODE_OUT_OF_RESOURCES:
-        retcode = "Out of resources";
-    break;
-    case DDS_RETCODE_NOT_ENABLED:
-        retcode = "Not enabled";
-    break;
-    case DDS_RETCODE_IMMUTABLE_POLICY:
-        retcode = "Immutable policy";
-    break;
-    case DDS_RETCODE_INCONSISTENT_POLICY:
-        retcode = "Inconsistent policy";
-    break;
-    case DDS_RETCODE_ALREADY_DELETED:
-        retcode = "Already deleted";
-    break;
-    case DDS_RETCODE_TIMEOUT:
-        retcode = "Timeout";
-    break;
-    case DDS_RETCODE_NO_DATA:
-        retcode = "No data";
-    break;
-    case DDS_RETCODE_ILLEGAL_OPERATION:
-        retcode = "Illegal operation";
-    break;
-    default:
-        assert (code == DDS_RETCODE_OK);
-        retcode = "Unknown error";
-    break;
-    }
+    retcode = dds_report_retcode_text(code);
 
     snprintf(buffer, OS_REPORT_BUFLEN, "%s %s", retcode, format);
 
