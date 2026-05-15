@@ -1,0 +1,32 @@
+<OpenSplice>
+    <Domain>
+        <Name>ospl_helloworld_ddsi2e</Name>
+        <Id>0</Id>
+        <SingleProcess>true</SingleProcess>
+        <Description>Local CMake HelloWorld test with in-process DDSI2E.</Description>
+        <Service name="ddsi2">
+            <Command>ddsi2e</Command>
+        </Service>
+    </Domain>
+    <DDSI2EService name="ddsi2">
+        <General>
+            <NetworkInterfaceAddress>127.0.0.1</NetworkInterfaceAddress>
+            <AllowMulticast>false</AllowMulticast>
+            <EnableMulticastLoopback>true</EnableMulticastLoopback>
+            <CoexistWithNativeNetworking>false</CoexistWithNativeNetworking>
+        </General>
+        <Discovery>
+            <Peers>
+                <Peer Address="127.0.0.1"/>
+            </Peers>
+            <MaxAutoParticipantIndex>20</MaxAutoParticipantIndex>
+        </Discovery>
+        <Compatibility>
+            <StandardsConformance>lax</StandardsConformance>
+        </Compatibility>
+        <Tracing>
+            <Verbosity>fine</Verbosity>
+            <OutputFile>/tmp/ospl-ddsi2e-helloworld.log</OutputFile>
+        </Tracing>
+    </DDSI2EService>
+</OpenSplice>

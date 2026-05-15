@@ -513,6 +513,8 @@ static void *pc_from_ucontext(const ucontext_t *uc)
  return (void*) uc->uc_mcontext.gregs[REG_EIP];
 #elif defined PT_NIP
  return (void*) uc->uc_mcontext.uc_regs->gregs[PT_NIP];
+#elif defined __APPLE__ && defined __arm64__
+ return (void*) uc->uc_mcontext->__ss.__pc;
 #elif defined __APPLE__ && defined _LP64
  return (void*) uc->uc_mcontext->__ss.__rip;
 #else

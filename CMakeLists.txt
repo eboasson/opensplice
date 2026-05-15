@@ -1,0 +1,213 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(OpenSpliceCore VERSION 6.9.210323 LANGUAGES C CXX)
+
+option(OSPL_BUILD_DDSKERNEL "Build the ddskernel core library" ON)
+option(OSPL_BUILD_CMSOAP "Build the cmsoap service when gSOAP is available" ON)
+option(OSPL_BUILD_JAVA_SAJ "Build the standalone Java DCPS binding" ON)
+
+set(OSPL_PLATFORM_OS "darwin" CACHE STRING "OpenSplice OS name used by the abstraction layer")
+set(OSPL_PLATFORM_REV "10" CACHE STRING "OpenSplice OS revision suffix used by the abstraction layer")
+set(OSPL_SPECIAL "DEBUG" CACHE STRING "OpenSplice environment flavour")
+set(OSPL_VERSION "6.9.210323OSS" CACHE STRING "OpenSplice version token")
+
+set(OSPL_OS_DIR "${OSPL_PLATFORM_OS}${OSPL_PLATFORM_REV}")
+set(OSPL_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
+file(MAKE_DIRECTORY "${OSPL_GENERATED_DIR}")
+
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+
+find_package(BISON REQUIRED)
+find_package(FLEX REQUIRED)
+find_package(Threads REQUIRED)
+find_package(Java COMPONENTS Development)
+find_package(JNI)
+find_program(SOAPCPP2_EXECUTABLE soapcpp2 HINTS "$ENV{GSOAPHOME}/bin")
+find_path(GSOAP_INCLUDE_DIR stdsoap2.h HINTS "$ENV{GSOAPHOME}/include")
+find_file(GSOAP_STDSOAP2_SOURCE stdsoap2.c HINTS "$ENV{GSOAPHOME}/include" "${GSOAP_INCLUDE_DIR}")
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_compile_definitions(
+  OSPL_ENV_${OSPL_SPECIAL}
+  _GNU_SOURCE
+  _XOPEN_SOURCE=500
+  _DARWIN_C_SOURCE
+  _POSIX_PTHREAD_SEMANTICS
+  _REENTRANT
+  DO_HOST_BY_NAME
+  FIX_FAULTY_ATTRIBUTE_NONNULL
+  OSPL_BUILD_CORE
+  OSPL_VERSION=${OSPL_VERSION}
+)
+
+add_compile_options(
+  -Wall
+  -Wextra
+  -Wno-deprecated-declarations
+  -Wno-unused-parameter
+  -Wno-missing-field-initializers
+  -fno-strict-aliasing
+)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(OpenSpliceHelpers)
+
+set(OSPL_COMMON_INCLUDE_DIRS
+  "${OSPL_GENERATED_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/abstraction"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/abstraction/os/${OSPL_OS_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/abstraction/os/${OSPL_OS_DIR}/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/abstraction/os/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/abstraction/os-net/${OSPL_OS_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/abstraction/os-net/${OSPL_OS_DIR}/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/abstraction/os-net/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/database/database/code"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/database/database/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/database/serialization/code"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/database/serialization/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/code"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/utilities/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/external/lzf/src"
+  "${CMAKE_CURRENT_SOURCE_DIR}/external/snappy-c/src"
+)
+
+set(OSPL_INSTALL_COMMON_INCLUDE_DIRS
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os/${OSPL_OS_DIR}>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os/${OSPL_OS_DIR}/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os-net/${OSPL_OS_DIR}>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os-net/${OSPL_OS_DIR}/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os-net/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/database/code>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/database/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/serialization/code>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/serialization/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/utilities/code>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/utilities/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/lzf/src>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/snappy-c/src>"
+)
+
+add_subdirectory(src/abstraction)
+add_subdirectory(src/utilities)
+add_subdirectory(src/database)
+
+add_library(ddshts SHARED
+  $<TARGET_OBJECTS:os_abstraction_obj>
+  $<TARGET_OBJECTS:os_net_obj>
+  $<TARGET_OBJECTS:os_utilities_obj>
+  $<TARGET_OBJECTS:os_database_obj>
+  $<TARGET_OBJECTS:os_serialization_obj>
+)
+target_include_directories(ddshts PUBLIC ${OSPL_COMMON_INCLUDE_DIRS})
+target_link_libraries(ddshts PRIVATE Threads::Threads dl m)
+set_target_properties(ddshts PROPERTIES OUTPUT_NAME ddshts INSTALL_NAME_DIR "@rpath")
+
+add_subdirectory(src/database/odlpp)
+
+if(OSPL_BUILD_DDSKERNEL)
+  add_subdirectory(src/cpp)
+  add_subdirectory(src/tools/idlpp)
+  add_subdirectory(src/kernel)
+  add_subdirectory(src/api/dcps/sac)
+  add_subdirectory(src/api/dcps/c99)
+  add_subdirectory(src/api/dcps/c++/sacpp)
+  if(OSPL_BUILD_JAVA_SAJ AND Java_JAVAC_EXECUTABLE AND Java_JAR_EXECUTABLE AND JNI_FOUND)
+    add_subdirectory(src/api/dcps/java/saj)
+  elseif(OSPL_BUILD_JAVA_SAJ)
+    message(STATUS "Skipping standalone Java binding: Java compiler/jar/JNI headers not found")
+  endif()
+  add_subdirectory(src/services/spliced)
+  add_subdirectory(src/services/ddsi2e)
+  add_subdirectory(src/services/durability)
+  add_subdirectory(src/services/cmagent)
+  add_subdirectory(src/services/nwbridge)
+  if(OSPL_BUILD_CMSOAP AND SOAPCPP2_EXECUTABLE AND GSOAP_INCLUDE_DIR AND GSOAP_STDSOAP2_SOURCE)
+    add_subdirectory(src/api/cm/xml)
+    add_subdirectory(src/services/cmsoap)
+  elseif(OSPL_BUILD_CMSOAP)
+    message(STATUS "Skipping cmsoap: gSOAP soapcpp2/stdsoap2.h/stdsoap2.c not found")
+  endif()
+  add_subdirectory(examples/dcps/HelloWorld/c99)
+  add_subdirectory(examples/dcps/HelloWorld/cpp/standalone)
+  if(OSPL_BUILD_JAVA_SAJ AND TARGET dcpssaj_jar)
+    add_subdirectory(examples/dcps/HelloWorld/java/standalone)
+  endif()
+
+  add_library(OpenSplice::kernel ALIAS ddskernel)
+  add_library(OpenSplice::sac ALIAS dcpssac)
+  add_library(OpenSplice::c99 ALIAS dcpsc99)
+  add_library(OpenSplice::sacpp ALIAS dcpssacpp)
+  add_executable(OpenSplice::idlpp ALIAS idlpp)
+  if(TARGET dcpssaj)
+    add_library(OpenSplice::saj ALIAS dcpssaj)
+  endif()
+
+  set_target_properties(ddskernel PROPERTIES EXPORT_NAME kernel)
+  set_target_properties(dcpssac PROPERTIES EXPORT_NAME sac)
+  set_target_properties(dcpsc99 PROPERTIES EXPORT_NAME c99)
+  set_target_properties(dcpssacpp PROPERTIES EXPORT_NAME sacpp)
+  set_target_properties(idlpp PROPERTIES EXPORT_NAME idlpp)
+  if(TARGET dcpssaj)
+    set_target_properties(dcpssaj PROPERTIES EXPORT_NAME saj)
+  endif()
+
+  set(OSPL_INSTALL_TARGETS ddskernel dcpssac dcpsc99 dcpssacpp idlpp)
+  if(TARGET dcpssaj)
+    list(APPEND OSPL_INSTALL_TARGETS dcpssaj)
+  endif()
+
+  install(TARGETS ${OSPL_INSTALL_TARGETS}
+    EXPORT OpenSpliceTargets
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+  )
+
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/external/lzf/src/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/lzf/src"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/external/snappy-c/src/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/snappy-c/src"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${OSPL_GENERATED_DIR}/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated"
+    FILES_MATCHING PATTERN "*.h"
+  )
+
+  write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/OpenSpliceConfigVersion.cmake"
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY SameMajorVersion
+  )
+  configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/OpenSpliceConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/OpenSpliceConfig.cmake"
+    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/OpenSplice"
+  )
+  install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/OpenSpliceConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/OpenSpliceConfigVersion.cmake"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/OpenSplice"
+  )
+  install(EXPORT OpenSpliceTargets
+    NAMESPACE OpenSplice::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/OpenSplice"
+  )
+endif()

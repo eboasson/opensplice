@@ -9,16 +9,20 @@ int main (int argc, char ** argv)
     dds_entity_t writer;
     int status;
     HelloWorldData_Msg msg;
+    dds_qos_t *qos;
 
     /* Create a Topic. */
     /* Passing NULL as first argument will result in an implicitly created participant */
     status = dds_topic_create (NULL, &topic, &HelloWorldData_Msg_desc, "HelloWorldData_Msg", NULL, NULL);
     DDS_ERR_CHECK (status, DDS_CHECK_REPORT | DDS_CHECK_EXIT);
 
-    /* Create a Writer. */
+    /* Create a reliable Writer. */
+    qos = dds_qos_create ();
+    dds_qset_reliability (qos, DDS_RELIABILITY_RELIABLE, DDS_SECS (10));
     /* Passing NULL as first argument will result in an implicitly created publisher */
-    status = dds_writer_create (NULL, &writer, topic, NULL, NULL);
+    status = dds_writer_create (NULL, &writer, topic, qos, NULL);
     DDS_ERR_CHECK (status, DDS_CHECK_REPORT | DDS_CHECK_EXIT);
+    dds_qos_delete(qos);
 
     printf("=== [Publisher]  Waiting for a reader to be discovered ...\n");
 

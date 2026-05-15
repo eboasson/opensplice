@@ -1,4 +1,5 @@
 bld
+cmake-build*/
 exec
 lib
 jar
