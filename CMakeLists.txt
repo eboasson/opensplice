@@ -81,21 +81,21 @@ set(OSPL_COMMON_INCLUDE_DIRS
 
 set(OSPL_INSTALL_COMMON_INCLUDE_DIRS
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os/${OSPL_OS_DIR}>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os/${OSPL_OS_DIR}/include>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os/include>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os-net/${OSPL_OS_DIR}>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os-net/${OSPL_OS_DIR}/include>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/abstraction/os-net/include>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/database/code>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/database/include>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/serialization/code>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/database/serialization/include>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/utilities/code>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src/utilities/include>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/lzf/src>"
-  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/snappy-c/src>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/common/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/common/code>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/posix/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/posix/code>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/${OSPL_OS_DIR}/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/${OSPL_OS_DIR}/code>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os-net/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os-net/common/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os-net/${OSPL_OS_DIR}/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/database>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/serialization>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/utilities>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/lzf>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/snappy-c>"
 )
 
 add_subdirectory(src/abstraction)
@@ -198,20 +198,140 @@ if(OSPL_BUILD_DDSKERNEL)
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
   )
 
-  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/"
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/src"
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/include"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os/common/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/common/include"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os/common/code/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/common/code"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os/posix/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/posix/include"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os/posix/code/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/posix/code"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os/${OSPL_OS_DIR}/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/${OSPL_OS_DIR}/include"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os/${OSPL_OS_DIR}/code/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os/${OSPL_OS_DIR}/code"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os-net/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os-net/include"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os-net/common/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os-net/common/include"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/abstraction/os-net/${OSPL_OS_DIR}/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/os-net/${OSPL_OS_DIR}/include"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/database/database/code/"
+      "${CMAKE_SOURCE_DIR}/src/database/database/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/database"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/database/serialization/code/"
+      "${CMAKE_SOURCE_DIR}/src/database/serialization/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/serialization"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/utilities/code/"
+      "${CMAKE_SOURCE_DIR}/src/utilities/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/utilities"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/configuration/config/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/config"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/kernel/code/"
+      "${CMAKE_SOURCE_DIR}/src/kernel/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/kernel"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/user/code/"
+      "${CMAKE_SOURCE_DIR}/src/user/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/user"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/api/dcps/common/code/"
+      "${CMAKE_SOURCE_DIR}/src/api/dcps/common/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/common"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/api/dcps/sac/code/"
+      "${CMAKE_SOURCE_DIR}/src/api/dcps/sac/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/sac"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY
+      "${CMAKE_SOURCE_DIR}/src/api/dcps/c99/code/"
+      "${CMAKE_SOURCE_DIR}/src/api/dcps/c99/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/c99"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/api/dcps/c++/common/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/cpp/common"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/api/dcps/c++/sacpp/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/dcps/cpp/sacpp"
     FILES_MATCHING PATTERN "*.h"
   )
   install(DIRECTORY "${CMAKE_SOURCE_DIR}/external/lzf/src/"
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/lzf/src"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/lzf"
     FILES_MATCHING PATTERN "*.h"
   )
   install(DIRECTORY "${CMAKE_SOURCE_DIR}/external/snappy-c/src/"
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/snappy-c/src"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/external/snappy-c"
     FILES_MATCHING PATTERN "*.h"
   )
-  install(DIRECTORY "${OSPL_GENERATED_DIR}/"
+  install(FILES
+      "${OSPL_GENERATED_DIR}/c_odlbase.h"
+      "${OSPL_GENERATED_DIR}/idl_base.h"
+      "${OSPL_GENERATED_DIR}/q_parser.h"
+      "${OSPL_GENERATED_DIR}/v_parser.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated"
+    OPTIONAL
+  )
+  install(DIRECTORY "${OSPL_GENERATED_DIR}/kernel/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated/kernel"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${OSPL_GENERATED_DIR}/idl/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated/idl"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${OSPL_GENERATED_DIR}/sac/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated/sac"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${OSPL_GENERATED_DIR}/c99/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated/c99"
+    FILES_MATCHING PATTERN "*.h"
+  )
+  install(DIRECTORY "${OSPL_GENERATED_DIR}/sacpp/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/opensplice/generated/sacpp"
     FILES_MATCHING PATTERN "*.h"
   )
   install(DIRECTORY "${CMAKE_SOURCE_DIR}/etc/idlpp/"
