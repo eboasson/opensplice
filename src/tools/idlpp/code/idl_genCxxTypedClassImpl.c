@@ -34,6 +34,7 @@
 #include "os_stdlib.h"
 #include "os_abstract.h"
 #include "c_typebase.h"
+#include <string.h>
 
 static idl_macroAttrib idlpp_macroAttrib;
 static idl_streamIn idlpp_inStream;
@@ -47,6 +48,24 @@ static c_long idlpp_indent_level = 0;
 #define IDL_TOKEN_START         '$'
 #define IDL_TOKEN_OPEN          '('
 #define IDL_TOKEN_CLOSE         ')'
+
+static void
+idl_genCxxTemplatePath(
+    c_char *tmplFileName,
+    size_t tmplFileNameSize,
+    const c_char *tmplPath,
+    const c_char *orbPath,
+    const c_char *tmplName)
+{
+    struct os_stat_s tmplStat;
+
+    snprintf(tmplFileName, tmplFileNameSize, "%s%c%s%c%s", tmplPath, OS_FILESEPCHAR, orbPath, OS_FILESEPCHAR, tmplName);
+    if ((strcmp(orbPath, "SACPP") == 0) &&
+        ((os_stat(tmplFileName, &tmplStat) != os_resultSuccess) ||
+         (os_access(tmplFileName, OS_ROK) != os_resultSuccess))) {
+        snprintf(tmplFileName, tmplFileNameSize, "%s%cCCPP%corb_independent%c%s", tmplPath, OS_FILESEPCHAR, OS_FILESEPCHAR, OS_FILESEPCHAR, tmplName);
+    }
+}
 
 static idl_action
 idl_fileOpen(
@@ -80,7 +99,7 @@ idl_fileOpen(
             printf("OSPL_ORB_PATH not defined\n");
             return (idl_abort);
         }
-        snprintf(tmplFileName, sizeof(tmplFileName), "%s%c%s%ccorbaCxxClassBodyHeader", tmplPath, OS_FILESEPCHAR, orbPath, OS_FILESEPCHAR);
+        idl_genCxxTemplatePath(tmplFileName, sizeof(tmplFileName), tmplPath, orbPath, "corbaCxxClassBodyHeader");
     }
 
     /* QAC EXPECT 3416; No unexpected side effects here */
@@ -128,7 +147,7 @@ idl_fileOpen(
     if (idl_getLanguage() == IDL_LANG_LITE_CXX) {
         snprintf(tmplFileName, sizeof(tmplFileName), "%s%cliteCxxClassBody", tmplPath, OS_FILESEPCHAR);
     } else {
-        snprintf(tmplFileName, sizeof(tmplFileName), "%s%c%s%ccorbaCxxClassBody", tmplPath, OS_FILESEPCHAR, orbPath, OS_FILESEPCHAR);
+        idl_genCxxTemplatePath(tmplFileName, sizeof(tmplFileName), tmplPath, orbPath, "corbaCxxClassBody");
     }
     /* QAC EXPECT 3416; No unexpected side effects here */
     if ((os_stat(tmplFileName, &tmplStat) != os_resultSuccess) ||

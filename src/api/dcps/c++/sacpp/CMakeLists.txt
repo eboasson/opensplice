@@ -1,8 +1,5 @@
 set(OSPL_SACPP_GENERATED_DIR "${OSPL_GENERATED_DIR}/sacpp")
-set(OSPL_SACPP_TEMPLATE_DIR "${OSPL_GENERATED_DIR}/sacpp_templates")
-set(OSPL_SACPP_TEMPLATE_LANGUAGE_DIR "${OSPL_SACPP_TEMPLATE_DIR}/SACPP")
 set(OSPL_SACPP_GENERATED_DIR "${OSPL_SACPP_GENERATED_DIR}" PARENT_SCOPE)
-set(OSPL_SACPP_TEMPLATE_DIR "${OSPL_SACPP_TEMPLATE_DIR}" PARENT_SCOPE)
 set(OSPL_SACPP_IDL_FILES
   dds_builtinTopics
   dds_dcps_builtintopics
@@ -39,23 +36,8 @@ foreach(idl_name IN LISTS OSPL_SACPP_IDL_FILES)
       "${OSPL_SACPP_GENERATED_DIR}/${idl_name}SplDcps.h"
       "${OSPL_SACPP_GENERATED_DIR}/${idl_name}SplDcps.cpp"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${OSPL_SACPP_GENERATED_DIR}"
-    COMMAND "${CMAKE_COMMAND}" -E copy_directory
-            "${CMAKE_SOURCE_DIR}/etc/idlpp/SACPP"
-            "${OSPL_SACPP_TEMPLATE_LANGUAGE_DIR}"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/etc/idlpp/CCPP/orb_independent/corbaCxxClassSpecHeader"
-            "${OSPL_SACPP_TEMPLATE_LANGUAGE_DIR}/corbaCxxClassSpecHeader"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/etc/idlpp/CCPP/orb_independent/corbaCxxClassBodyHeader"
-            "${OSPL_SACPP_TEMPLATE_LANGUAGE_DIR}/corbaCxxClassBodyHeader"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/etc/idlpp/CCPP/orb_independent/corbaCxxClassSpec"
-            "${OSPL_SACPP_TEMPLATE_LANGUAGE_DIR}/corbaCxxClassSpec"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/etc/idlpp/CCPP/orb_independent/corbaCxxClassBody"
-            "${OSPL_SACPP_TEMPLATE_LANGUAGE_DIR}/corbaCxxClassBody"
     COMMAND "${CMAKE_COMMAND}" -E chdir "${OSPL_SACPP_GENERATED_DIR}"
-            "${CMAKE_COMMAND}" -E env "OSPL_TMPL_PATH=${OSPL_SACPP_TEMPLATE_DIR}"
+            "${CMAKE_COMMAND}" -E env "OSPL_TMPL_PATH=${CMAKE_SOURCE_DIR}/etc/idlpp"
             "$<TARGET_FILE:idlpp>" -I "${CMAKE_SOURCE_DIR}/etc/idl" -N -l c++ -S
             "${CMAKE_SOURCE_DIR}/etc/idl/${idl_name}.idl"
     DEPENDS
@@ -65,6 +47,10 @@ foreach(idl_name IN LISTS OSPL_SACPP_IDL_FILES)
       "${CMAKE_SOURCE_DIR}/etc/idlpp/CCPP/orb_independent/corbaCxxClassBodyHeader"
       "${CMAKE_SOURCE_DIR}/etc/idlpp/CCPP/orb_independent/corbaCxxClassSpec"
       "${CMAKE_SOURCE_DIR}/etc/idlpp/CCPP/orb_independent/corbaCxxClassBody"
+      "${CMAKE_SOURCE_DIR}/etc/idlpp/SACPP/corbaCxxInterfaceHeader"
+      "${CMAKE_SOURCE_DIR}/etc/idlpp/SACPP/corbaCxxInterfaceBody"
+      "${CMAKE_SOURCE_DIR}/etc/idlpp/SACPP/corbaCxxInterfaceImpl"
+      "${CMAKE_SOURCE_DIR}/etc/idlpp/SACPP/corbaCxxMainInclude"
     VERBATIM
     COMMENT "Generating ${idl_name} SACPP metadata"
   )

@@ -15,7 +15,7 @@ add_custom_command(
   OUTPUT ${OSPL_HELLOWORLD_SACPP_GENERATED_FILES}
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${OSPL_HELLOWORLD_SACPP_GENERATED_DIR}"
   COMMAND "${CMAKE_COMMAND}" -E chdir "${OSPL_HELLOWORLD_SACPP_GENERATED_DIR}"
-          "${CMAKE_COMMAND}" -E env "OSPL_TMPL_PATH=${OSPL_GENERATED_DIR}/sacpp_templates"
+          "${CMAKE_COMMAND}" -E env "OSPL_TMPL_PATH=${CMAKE_SOURCE_DIR}/etc/idlpp"
           "$<TARGET_FILE:idlpp>" -I "${CMAKE_SOURCE_DIR}/examples/dcps/HelloWorld/idl" -N -l c++ -S
           "${CMAKE_SOURCE_DIR}/examples/dcps/HelloWorld/idl/HelloWorldData.idl"
   DEPENDS idlpp ospl_sacpp_idl_metadata "${CMAKE_SOURCE_DIR}/examples/dcps/HelloWorld/idl/HelloWorldData.idl"
